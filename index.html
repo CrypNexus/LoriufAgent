@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,22 +7,28 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0d0b14;color:#f7f4ff;font-family:Arial,sans-serif;height:100vh;overflow:hidden}
-button,input{font:inherit}
-button{cursor:pointer;color:inherit}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .app{display:flex;height:100vh}
-.sidebar{width:260px;background:#12101c;border-right:1px solid #292438;padding:18px;display:flex;flex-direction:column;gap:18px}
-.brand{font-size:23px;font-weight:800;background:linear-gradient(90deg,#c18aff,#8065ff);background-clip:text;color:transparent;padding:8px}
-.newbtn{background:linear-gradient(100deg,#865cff,#b16bff);border:0;padding:13px;border-radius:12px;font-weight:bold}
+.sidebar{width:260px;flex:0 0 260px;background:#12101c;border-right:1px solid #292438;padding:18px;display:flex;flex-direction:column;gap:16px;transition:width .22s,flex-basis .22s,padding .22s;overflow:hidden}
+.sidebar.collapsed{width:0;flex-basis:0;padding-left:0;padding-right:0;border:0}
+.brand{font-size:23px;font-weight:800;background:linear-gradient(90deg,#c18aff,#8065ff);background-clip:text;color:transparent;padding:8px;white-space:nowrap}
+.newbtn{background:linear-gradient(100deg,#865cff,#b16bff);border:0;padding:13px;border-radius:12px;font-weight:bold;white-space:nowrap}
 .section{font-size:11px;color:#817b91;letter-spacing:1px;margin:8px 5px}
-.chatlist{overflow:auto;flex:1}
+.chat-section{display:flex;flex-direction:column;flex:1;min-height:0}
+.chatlist{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#403750 transparent}
 .chatitem{padding:11px;border-radius:10px;color:#c8c1d8;display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px;cursor:pointer}
 .chatitem:hover,.chatitem.active{background:#262136}
 .chatname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:13px}
 .more{border:0;background:transparent;color:#aaa;font-size:20px;padding:2px 7px}
-.profile{padding:12px;background:#201c2e;border-radius:12px;font-size:13px;color:#c9c2d8}
+.sidebar-links{display:flex;gap:7px;flex-direction:column}
+.side-link{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:9px;color:#aaa2ba}
+.side-link:hover,.side-link.active{background:#262136;color:#fff}
+.profile{margin-top:auto;padding:12px;background:#201c2e;border-radius:12px;font-size:13px;color:#c9c2d8;white-space:nowrap;cursor:pointer}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{height:65px;border-bottom:1px solid #292438;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
-.model{background:#201c2e;border:1px solid #393149;padding:9px 13px;border-radius:10px;color:white}
+.topbar{height:65px;flex-shrink:0;border-bottom:1px solid #292438;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.top-left{display:flex;align-items:center;gap:10px}
+.topbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model{background:#201c2e;border:1px solid #393149;padding:8px 11px;border-radius:10px;color:white;max-width:170px}
 .content{flex:1;overflow:auto;padding:28px 16px}
 .welcome{text-align:center;margin:12vh auto 35px;max-width:600px}
 .logo{font-size:48px;margin-bottom:12px}
@@ -32,33 +37,44 @@ button{cursor:pointer;color:inherit}
 .welcome p{color:#938ca3}
 .messages{max-width:780px;margin:auto;display:flex;flex-direction:column;gap:18px}
 .message{padding:14px 17px;border-radius:15px;max-width:85%;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#44336b}
-.ai{align-self:flex-start;background:#1d1929;border:1px solid #302a40}
-.attachments{font-size:12px;color:#c5a8ff;margin-top:7px}
-.composer-wrap{padding:15px 18px 22px}
-.composer{max-width:850px;margin:auto;background:#191624;border:1px solid #393149;border-radius:17px;padding:12px;display:flex;align-items:flex-end;gap:9px}
-.composer textarea{flex:1;resize:none;max-height:130px;min-height:40px;background:transparent;border:0;outline:0;color:white;padding:10px}
+.user{align-self:flex-end;background:#44336b}.ai{align-self:flex-start;background:#1d1929;border:1px solid #302a40}
+.attachments{font-size:12px;color:#c5a8ff;margin-top:9px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.attachments img{display:block;max-width:190px;max-height:150px;object-fit:cover;border-radius:9px;border:1px solid #51436a}
+.composer-wrap{padding:12px 18px 19px;flex-shrink:0}
+.composer{max-width:850px;margin:auto;background:#191624;border:1px solid #393149;border-radius:17px;padding:10px;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.composer textarea{flex:1;resize:none;max-height:130px;min-height:40px;min-width:80px;background:transparent;border:0;outline:0;color:white;padding:10px}
+.composer-tools{display:flex;align-items:center;gap:7px;width:100%;padding:0 2px 2px}
 .toolbtn{background:#292438;border:0;border-radius:10px;padding:10px;color:#d8c9ff}
+.toolbtn.listening{background:#713c66;color:white}
 .send{background:#9565ff;border:0;border-radius:10px;padding:10px 15px;font-weight:bold}
-.hint{text-align:center;color:#716b7d;font-size:11px;margin-top:10px}
-.menu{position:fixed;background:#211d2d;border:1px solid #403750;border-radius:12px;padding:6px;z-index:5;box-shadow:0 10px 30px #0008;min-width:155px}
+.hint{text-align:center;color:#716b7d;font-size:11px;margin-top:9px}
+.preview-row{max-width:850px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
+.file-preview{position:relative;background:#211d2d;border:1px solid #403750;border-radius:10px;padding:6px 26px 6px 7px;display:flex;align-items:center;gap:7px;font-size:11px;color:#d6c9ed;max-width:180px;overflow:hidden}
+.file-preview img{width:42px;height:38px;object-fit:cover;border-radius:6px}
+.file-preview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-preview button{position:absolute;right:4px;top:3px;border:0;background:transparent;color:#c9b6e9;font-size:16px}
+.menu{position:fixed;background:#211d2d;border:1px solid #403750;border-radius:12px;padding:6px;z-index:5;box-shadow:0 10px 30px #0008;min-width:165px}
 .menu button{display:block;width:100%;text-align:left;padding:10px;border:0;background:transparent;border-radius:8px;font-size:13px}
 .menu button:hover{background:#393149}
 .modal-bg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:10;padding:15px}
-.modal{background:#1b1727;border:1px solid #403750;border-radius:17px;padding:23px;width:min(360px,100%);box-shadow:0 20px 60px #0008}
-.modal h3{margin-top:0}
-.modal p{color:#aaa3b7;font-size:14px;line-height:1.5}
+.modal{background:#1b1727;border:1px solid #403750;border-radius:17px;padding:23px;width:min(380px,100%);box-shadow:0 20px 60px #0008}
+.modal h3{margin-top:0}.modal p{color:#aaa3b7;font-size:14px;line-height:1.5}
 .modal input{width:100%;padding:12px;background:#100e18;border:1px solid #48405b;border-radius:9px;color:white;margin:8px 0}
 .actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
-.actions button{padding:10px 15px;border:0;border-radius:9px}
-.cancel{background:#302a3e}
-.danger{background:#d34b68}
-.primary{background:#9064f5}
-.mobile-menu{display:none}
-.auth{max-width:390px;margin:12vh auto;padding:25px;background:#191624;border:1px solid #393149;border-radius:18px}
-.auth input{width:100%;padding:13px;margin:8px 0;background:#100e18;border:1px solid #393149;border-radius:9px;color:white}
-.auth button{width:100%;padding:13px;border:0;border-radius:10px;background:#9064f5;margin-top:10px}
-@media(max-width:650px){.sidebar{width:220px;position:fixed;z-index:4;left:-230px;top:0;bottom:0;transition:.25s}.sidebar.open{left:0}.mobile-menu{display:block;background:transparent;border:0;font-size:22px}.welcome{margin-top:10vh}.welcome h1{font-size:27px}.message{max-width:94%}.topbar{padding:0 12px}.composer-wrap{padding:10px}.content{padding:15px 10px}}
+.actions button{padding:10px 15px;border:0;border-radius:9px}.cancel{background:#302a3e}.danger{background:#d34b68}.primary{background:#9064f5}
+.mobile-menu{display:block;background:transparent;border:0;font-size:22px;padding:5px}
+.auth,.page-card{max-width:520px;margin:8vh auto;padding:25px;background:#191624;border:1px solid #393149;border-radius:18px}
+.auth input,.page-card input{width:100%;padding:13px;margin:8px 0;background:#100e18;border:1px solid #393149;border-radius:9px;color:white}
+.auth button,.page-card button{padding:12px 15px;border:0;border-radius:10px;background:#9064f5;margin-top:10px}
+.page-card h2{margin-top:0}.page-card p{color:#aaa3b7;line-height:1.5}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #302a40}
+.setting-row select{background:#292438;color:#fff;border:1px solid #51436a;border-radius:8px;padding:8px}
+.light{background:#f5f2fb;color:#211b30}.light .sidebar{background:#e9e4f3;border-color:#d5cde2}.light .topbar{border-color:#ddd4eb}.light .profile,.light .composer,.light .page-card,.light .auth{background:#fff;border-color:#d9d0e8;color:#29213b}.light .composer textarea{color:#211b30}.light .toolbtn,.light .model,.light .setting-row select{background:#eee8f8;color:#29213b}.light .chatitem{color:#403650}.light .chatitem:hover,.light .chatitem.active,.light .side-link:hover,.light .side-link.active{background:#dcd2ed}.light .side-link{color:#514666}.light .ai{background:#eee9f5;color:#211b30}.light .welcome p,.light .page-card p{color:#665b77}
+@media(max-width:650px){
+.sidebar{width:245px;flex-basis:245px;position:fixed;z-index:8;left:-255px;top:0;bottom:0;transition:left .25s;box-shadow:12px 0 35px #0005}
+.sidebar.open{left:0}.sidebar.collapsed{width:245px;flex-basis:245px;left:-255px;padding:18px;border-right:1px solid #292438}
+.topbar{padding:0 12px}.welcome{margin-top:10vh}.welcome h1{font-size:27px}.message{max-width:94%}.composer-wrap{padding:10px}.content{padding:15px 10px}.model{max-width:125px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -66,73 +82,68 @@ button{cursor:pointer;color:inherit}
 <aside class="sidebar" id="sidebar">
   <div class="brand">✦ LoriufAgent</div>
   <button class="newbtn" onclick="newChat()">＋ New Chat</button>
-  <div>
+  <div class="chat-section">
     <div class="section">YOUR CHATS</div>
     <div class="chatlist" id="chatlist"></div>
   </div>
-  <div class="profile">◉ Guest User<br><span style="color:#8e879d">AI assistant preview</span></div>
+  <div class="sidebar-links">
+    <button class="side-link" id="settingsLink" onclick="go(base()+'/settings')">⚙ Settings</button>
+    <button class="side-link" id="profileLink" onclick="go(base()+'/profile')">◉ Profile</button>
+  </div>
+  <div class="profile" onclick="go(base()+'/profile')">◉ <span id="profileName">Guest User</span><br><span style="color:#8e879d">AI assistant preview</span></div>
 </aside>
-
 <main class="main">
 <header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
-    <strong id="pageTitle">New Chat</strong>
-  </div>
-  <select class="model"><option>Loriuf AI</option><option>AI Model (Coming Soon)</option></select>
+  <div class="top-left"><button class="mobile-menu" onclick="toggleSidebar()" title="Toggle sidebar">☰</button><strong id="pageTitle">New Chat</strong></div>
 </header>
-
 <div class="content" id="content">
-  <div class="welcome" id="welcome">
-    <div class="logo">✦</div>
-    <h1>Welcome to <span class="gradient">LoriufAgent</span></h1>
-    <p>Your personal AI assistant. What would you like to explore today?</p>
-  </div>
-  <div class="messages" id="messages"></div>
-  <div id="authArea"></div>
+  <div class="welcome" id="welcome"><div class="logo">✦</div><h1>Welcome to <span class="gradient">LoriufAgent</span></h1><p>Your personal AI assistant. What would you like to explore today?</p></div>
+  <div class="messages" id="messages"></div><div id="authArea"></div>
 </div>
-
 <div class="composer-wrap" id="composerWrap">
+  <div class="preview-row" id="previewRow"></div>
   <div class="composer">
     <button class="toolbtn" title="Attach file" onclick="document.getElementById('fileInput').click()">＋</button>
     <input id="fileInput" type="file" hidden multiple onchange="addFiles(this.files)">
     <textarea id="prompt" rows="1" placeholder="Message LoriufAgent..." onkeydown="handleEnter(event)"></textarea>
-    <button class="toolbtn" title="Voice to text" onclick="voiceInput()">🎙</button>
-    <button class="send" onclick="sendMessage()">↑</button>
+    <div class="composer-tools">
+      <select class="model" id="modelSelect" aria-label="AI model"><option value="Loriuf AI">Loriuf AI</option><option value="AI Model (Coming Soon)">AI Model (Coming Soon)</option></select>
+      <button class="toolbtn" id="voiceBtn" title="Start voice typing" onclick="voiceInput()">🎙</button>
+      <button class="send" onclick="sendMessage()">↑</button>
+    </div>
   </div>
-  <div class="hint">LoriufAgent preview · AI connection coming later</div>
+  <div class="hint" id="voiceStatus">LoriufAgent preview · AI connection coming later</div>
 </div>
 </main>
 </div>
-
 <div id="popup"></div>
-
 <script>
 const $=id=>document.getElementById(id);
 let chats=JSON.parse(localStorage.getItem('loriuf_chats')||'[]');
-let currentId=null,selectedFiles=[],menuChatId=null;
-
+let currentId=null,selectedFiles=[],menuChatId=null,recognition=null,isListening=false;
+let unlockedChats=new Set();
+let profileName=localStorage.getItem('loriuf_profile_name')||'Guest User';
+let appTheme=localStorage.getItem('loriuf_theme')||'dark';
 function save(){localStorage.setItem('loriuf_chats',JSON.stringify(chats))}
-function makeId(){return 'chat_'+crypto.randomUUID().replaceAll('-','')}
+function makeId(){return 'chat_'+(crypto.randomUUID?crypto.randomUUID().replaceAll('-',''):Date.now()+Math.random().toString(16).slice(2))}
 function currentChat(){return chats.find(c=>c.id===currentId)}
-function go(path){history.pushState({},'',path);renderRoute()}
 function base(){return '/LoriufAgent'}
-function newChat(){
- currentId=null;selectedFiles=[];$('prompt').value='';
- go(base()+'/new');$('sidebar').classList.remove('open');
+function go(path){history.pushState({},'',path);renderRoute();if(innerWidth<=650)$('sidebar').classList.remove('open')}
+function newChat(){currentId=null;selectedFiles=[];$('prompt').value='';renderPreviews();go(base()+'/new')}
+function requestUnlock(c,callback){
+ if(!c||!c.locked||unlockedChats.has(c.id)){callback();return}
+ modal('Unlock chat','Enter the PIN for this chat.',[
+ {label:'Cancel',class:'cancel',action:bg=>bg.remove()},
+ {label:'Unlock',class:'primary',action:bg=>{if($('modalInput').value===c.pin){unlockedChats.add(c.id);bg.remove();callback()}else alert('Incorrect PIN')}}
+ ],true);
 }
-function openChat(id){
- currentId=id;go(base()+'/chat/'+id);$('sidebar').classList.remove('open');
-}
+function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;requestUnlock(c,()=>{currentId=id;go(base()+'/chat/'+id)})}
 function renderList(){
  $('chatlist').innerHTML='';
  [...chats].reverse().forEach(c=>{
-  const item=document.createElement('div');
-  item.className='chatitem'+(c.id===currentId?' active':'');
-  const name=document.createElement('span');name.className='chatname';name.textContent=(c.locked?'🔒 ':'')+c.title;
-  name.onclick=()=>openChat(c.id);
-  const more=document.createElement('button');more.className='more';more.textContent='⋯';
-  more.onclick=e=>{e.stopPropagation();showMenu(c.id,more)};
+  const item=document.createElement('div');item.className='chatitem'+(c.id===currentId?' active':'');
+  const name=document.createElement('span');name.className='chatname';name.textContent=(c.locked?'🔒 ':'')+c.title;name.onclick=()=>openChat(c.id);
+  const more=document.createElement('button');more.className='more';more.textContent='⋯';more.onclick=e=>{e.stopPropagation();showMenu(c.id,more)};
   item.append(name,more);$('chatlist').append(item);
  });
 }
@@ -143,96 +154,147 @@ function renderMessages(){
  $('pageTitle').textContent=c.title;
  c.messages.forEach(m=>{
   const div=document.createElement('div');div.className='message '+(m.role==='user'?'user':'ai');
-  div.textContent=m.text;
-  if(m.files?.length){const f=document.createElement('div');f.className='attachments';f.textContent='📎 '+m.files.join(', ');div.append(f)}
+  div.textContent=m.text||'';
+  if(m.files?.length){
+   const f=document.createElement('div');f.className='attachments';
+   m.files.forEach(file=>{
+    if(file.dataUrl&&file.type&&file.type.startsWith('image/')){const img=document.createElement('img');img.src=file.dataUrl;img.alt=file.name;img.title=file.name;f.append(img)}
+    else{const label=document.createElement('span');label.textContent='📎 '+file.name;f.append(label)}
+   });div.append(f);
+  }
   $('messages').append(div);
  });
  $('content').scrollTop=$('content').scrollHeight;
 }
 function sendMessage(){
- const text=$('prompt').value.trim();
- if(!text&&!selectedFiles.length)return;
+ const text=$('prompt').value.trim();if(!text&&!selectedFiles.length)return;
  if(!currentId){const c={id:makeId(),title:text.slice(0,35)||'New Chat',messages:[],locked:false};chats.push(c);currentId=c.id}
- const c=currentChat();
- c.messages.push({role:'user',text:text||'Attached file',files:selectedFiles.map(f=>f.name)});
- selectedFiles=[];$('prompt').value='';save();renderList();renderMessages();
- setTimeout(()=>{
-  const active=currentChat();if(!active)return;
-  active.messages.push({role:'ai',text:'Thanks for your message! LoriufAgent is currently in preview mode. The real AI connection will be added in a future update. ✨'});
-  save();if(currentId===active.id)renderMessages();
- },500);
+ const c=currentChat();const files=selectedFiles.map(f=>({name:f.name,type:f.type,dataUrl:f.dataUrl||null}));
+ c.messages.push({role:'user',text:text||'Attached file',files:files});
+ selectedFiles=[];$('prompt').value='';$('fileInput').value='';renderPreviews();save();renderList();renderMessages();
+ setTimeout(()=>{const active=currentChat();if(!active)return;active.messages.push({role:'ai',text:'Thanks for your message! LoriufAgent is currently in preview mode. The real AI connection will be added in a future update. ✨'});save();if(currentId===active.id)renderMessages()},500);
 }
 function handleEnter(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
-function addFiles(files){
- selectedFiles=[...selectedFiles,...files];
- $('prompt').placeholder=selectedFiles.length+' file(s) attached · Write a message...';
+function addFiles(fileList){
+ const incoming=Array.from(fileList||[]);
+ incoming.forEach(file=>{
+  if(selectedFiles.length>=5){alert('You can attach up to 5 files at a time.');return}
+  const item={name:file.name,type:file.type,file:file,dataUrl:null};
+  selectedFiles.push(item);
+  if(file.type.startsWith('image/')&&file.size<=1600000){
+   const reader=new FileReader();reader.onload=()=>{item.dataUrl=reader.result;renderPreviews()};reader.readAsDataURL(file);
+  }
+ });
+ $('fileInput').value='';renderPreviews();
+}
+function renderPreviews(){
+ const row=$('previewRow');row.innerHTML='';
+ selectedFiles.forEach((f,index)=>{
+  const card=document.createElement('div');card.className='file-preview';
+  if(f.dataUrl){const img=document.createElement('img');img.src=f.dataUrl;img.alt=f.name;card.append(img)}
+  else{const ico=document.createElement('span');ico.textContent=f.type.startsWith('image/')?'🖼':'📎';card.append(ico)}
+  const label=document.createElement('span');label.textContent=f.name;card.append(label);
+  const remove=document.createElement('button');remove.textContent='×';remove.title='Remove attachment';remove.onclick=()=>{selectedFiles.splice(index,1);renderPreviews()};card.append(remove);row.append(card);
+ });
 }
 function voiceInput(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){alert('Voice typing is not supported in this browser. Try Chrome.');return}
- const recognition=new Speech();recognition.lang='en-US';recognition.interimResults=false;
- recognition.onresult=e=>{$('prompt').value+=e.results[0][0].transcript};
- recognition.onerror=()=>alert('Microphone permission or voice recognition failed.');
- recognition.start();
+ if(isListening){if(recognition)recognition.stop();return}
+ if(!Speech){alert('Voice typing is not supported in this browser. Try Chrome and allow microphone access.');return}
+ recognition=new Speech();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=true;
+ recognition.onstart=()=>{isListening=true;$('voiceBtn').classList.add('listening');$('voiceBtn').textContent='■';$('voiceBtn').title='Stop voice typing';$('voiceStatus').textContent='Listening… click ■ to stop'};
+ recognition.onresult=e=>{let transcript='';for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;$('prompt').value=transcript};
+ recognition.onerror=e=>{if(e.error!=='no-speech')$('voiceStatus').textContent='Voice typing error: '+e.error};
+ recognition.onend=()=>{isListening=false;$('voiceBtn').classList.remove('listening');$('voiceBtn').textContent='🎙';$('voiceBtn').title='Start voice typing';$('voiceStatus').textContent='LoriufAgent preview · AI connection coming later';recognition=null};
+ try{recognition.start()}catch(e){$('voiceStatus').textContent='Could not start microphone. Please try again.'}
 }
 function showMenu(id,button){
- closePopup();menuChatId=id;
- const r=button.getBoundingClientRect(),menu=document.createElement('div');
- menu.className='menu';menu.style.top=Math.min(r.bottom,innerHeight-170)+'px';menu.style.left=Math.min(r.left,innerWidth-170)+'px';
- menu.innerHTML='<button onclick="confirmDelete()">🗑 Delete chat</button><button onclick="toggleLock()">🔒 Lock / Unlock</button><button onclick="shareChat()">↗ Share chat</button>';
+ closePopup();menuChatId=id;const r=button.getBoundingClientRect(),menu=document.createElement('div');menu.className='menu';
+ menu.style.top=Math.min(r.bottom,innerHeight-220)+'px';menu.style.left=Math.min(r.left,innerWidth-180)+'px';
+ const items=[['✏ Rename chat','renameChat()'],['🗑 Delete chat','confirmDelete()'],['🔒 Lock / Unlock','toggleLock()'],['↗ Share chat','shareChat()']];
+ items.forEach(([label,action])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('onclick',action);menu.append(b)});
  $('popup').append(menu);
 }
 function closePopup(){$('popup').innerHTML=''}
-function modal(title,description,buttons,withInput=false){
- closePopup();const bg=document.createElement('div');bg.className='modal-bg';
- const box=document.createElement('div');box.className='modal';
- box.innerHTML='<h3>'+title+'</h3><p>'+description+'</p>'+(withInput?'<input id="modalInput" placeholder="Enter PIN" type="password" maxlength="12">':'')+'<div class="actions"></div>';
- buttons.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.label;btn.className=b.class;btn.onclick=()=>b.action(bg);box.querySelector('.actions').append(btn)});
- bg.append(box);$('popup').append(bg);
+function modal(title,description,buttons,withInput=false,inputType='password',placeholder='Enter PIN'){
+ closePopup();const bg=document.createElement('div');bg.className='modal-bg';const box=document.createElement('div');box.className='modal';
+ const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=description;box.append(h,p);
+ if(withInput){const input=document.createElement('input');input.id='modalInput';input.type=inputType;input.placeholder=placeholder;input.maxLength=100;box.append(input)}
+ const actions=document.createElement('div');actions.className='actions';
+ buttons.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.label;btn.className=b.class;btn.onclick=()=>b.action(bg);actions.append(btn)});
+ box.append(actions);bg.append(box);$('popup').append(bg);if(withInput)setTimeout(()=>$('modalInput')?.focus(),20);
+}
+function renameChat(){
+ const c=chats.find(x=>x.id===menuChatId);if(!c)return;
+ modal('Rename chat','Choose a new name for this conversation.',[
+ {label:'Cancel',class:'cancel',action:bg=>bg.remove()},
+ {label:'Save',class:'primary',action:bg=>{const name=$('modalInput').value.trim();if(!name){alert('Please enter a chat name.');return}c.title=name.slice(0,60);save();renderList();renderMessages();bg.remove()}}
+ ],true,'text','Chat name');
+ $('modalInput').value=c.title;
 }
 function confirmDelete(){
  const c=chats.find(x=>x.id===menuChatId);if(!c)return;
  modal('Delete this chat?','This chat will be deleted from this browser. This action cannot be undone.',[
  {label:'Cancel',class:'cancel',action:bg=>bg.remove()},
- {label:'Delete',class:'danger',action:bg=>{chats=chats.filter(x=>x.id!==menuChatId);if(currentId===menuChatId)newChat();save();renderList();renderMessages();bg.remove()}}
+ {label:'Delete',class:'danger',action:bg=>{chats=chats.filter(x=>x.id!==menuChatId);unlockedChats.delete(menuChatId);if(currentId===menuChatId){currentId=null;history.replaceState({},'',base()+'/new')};save();renderList();renderMessages();bg.remove()}}
  ]);
 }
 function toggleLock(){
  const c=chats.find(x=>x.id===menuChatId);if(!c)return;
  if(c.locked){modal('Unlock chat','Enter the PIN used to lock this chat.',[
  {label:'Cancel',class:'cancel',action:bg=>bg.remove()},
- {label:'Unlock',class:'primary',action:bg=>{if($('modalInput').value===c.pin){c.locked=false;save();renderList();bg.remove()}else alert('Incorrect PIN')}}
+ {label:'Unlock',class:'primary',action:bg=>{if($('modalInput').value===c.pin){c.locked=false;unlockedChats.delete(c.id);save();renderList();bg.remove()}else alert('Incorrect PIN')}}
  ],true)}
  else{modal('Lock chat','Create a PIN for this chat. This is a simple local demo lock, not secure encryption.',[
  {label:'Cancel',class:'cancel',action:bg=>bg.remove()},
- {label:'Lock',class:'primary',action:bg=>{const pin=$('modalInput').value;if(pin.length<4){alert('Use at least 4 characters');return}c.pin=pin;c.locked=true;save();renderList();bg.remove()}}
+ {label:'Lock',class:'primary',action:bg=>{const pin=$('modalInput').value;if(pin.length<4){alert('Use at least 4 characters');return}c.pin=pin;c.locked=true;unlockedChats.delete(c.id);save();renderList();if(currentId===c.id){currentId=null;history.replaceState({},'',base()+'/new');renderMessages()}bg.remove()}}
  ],true)}
 }
-function shareChat(){
+async function shareChat(){
  const c=chats.find(x=>x.id===menuChatId);if(!c)return;
- const url=location.origin+base()+'/chat/'+c.id;
- navigator.clipboard?.writeText(url).then(()=>alert('Chat URL copied! Note: this preview stores chats only in this browser, so the link will not share the chat with other users yet.')).catch(()=>prompt('Copy this chat URL:',url));
+ const transcript=c.title+'\n\n'+c.messages.map(m=>(m.role==='user'?'You':'LoriufAgent')+': '+m.text+(m.files?.length?'\nAttachments: '+m.files.map(f=>f.name).join(', '):'')).join('\n\n');
+ try{if(navigator.share)await navigator.share({title:c.title,text:transcript});else{await navigator.clipboard.writeText(transcript);alert('Chat transcript copied. You can paste it into a message to share.')}}catch(e){if(e.name!=='AbortError'){prompt('Copy this chat transcript:',transcript)}}
  closePopup();
 }
-function toggleSidebar(){$('sidebar').classList.toggle('open')}
+function toggleSidebar(){
+ const side=$('sidebar');
+ if(innerWidth<=650){side.classList.toggle('open');return}
+ side.classList.toggle('collapsed');
+}
+function renderSettings(){
+ $('welcome').style.display='none';$('messages').innerHTML='';$('authArea').innerHTML='';$('pageTitle').textContent='Settings';
+ $('composerWrap').style.display='none';
+ const page=document.createElement('div');page.className='page-card';page.innerHTML='<h2>Settings</h2><p>Customize your LoriufAgent experience.</p>';
+ const row=document.createElement('div');row.className='setting-row';const label=document.createElement('span');label.textContent='Appearance';const select=document.createElement('select');select.innerHTML='<option value="dark">Dark</option><option value="light">Light</option>';select.value=appTheme;select.onchange=()=>{appTheme=select.value;localStorage.setItem('loriuf_theme',appTheme);applyTheme()};row.append(label,select);page.append(row);
+ const note=document.createElement('p');note.textContent='More settings will be added as the app grows.';page.append(note);$('authArea').append(page);
+}
+function renderProfile(){
+ $('welcome').style.display='none';$('messages').innerHTML='';$('authArea').innerHTML='';$('pageTitle').textContent='Profile';$('composerWrap').style.display='none';
+ const page=document.createElement('div');page.className='page-card';page.innerHTML='<h2>Your Profile</h2><p>Update the name shown in your sidebar.</p>';
+ const input=document.createElement('input');input.id='profileInput';input.value=profileName;input.maxLength=40;input.placeholder='Your name';
+ const saveBtn=document.createElement('button');saveBtn.textContent='Save profile';saveBtn.onclick=()=>{profileName=input.value.trim()||'Guest User';localStorage.setItem('loriuf_profile_name',profileName);$('profileName').textContent=profileName;alert('Profile saved on this browser.')};
+ page.append(input,saveBtn);$('authArea').append(page);
+}
+function renderAuth(signup){
+ $('welcome').style.display='none';$('messages').innerHTML='';$('composerWrap').style.display='none';$('pageTitle').textContent=signup?'Create account':'Login';
+ $('authArea').innerHTML='<div class="auth"><h2>'+(signup?'Create your account':'Welcome back')+'</h2><p style="color:#aaa">'+(signup?'Sign up for LoriufAgent':'Login to LoriufAgent')+'</p><input placeholder="Email" type="email"><input placeholder="Password" type="password">'+(signup?'<input placeholder="Confirm password" type="password">':'')+'<button onclick="alert(\'Account system will be connected later.\')">'+(signup?'Sign up':'Login')+'</button><p style="font-size:13px;color:#aaa">'+(signup?'Already have an account?':'New here?')+' <a style="color:#bb9aff" href="'+base()+'/'+(signup?'login':'signup')+'">'+(signup?'Login':'Sign up')+'</a></p><button onclick="alert(\'Google sign-in will be connected later.\')">Continue with Google</button></div>';
+}
+function applyTheme(){document.body.classList.toggle('light',appTheme==='light')}
 function renderRoute(){
- const path=location.pathname;
- $('authArea').innerHTML='';$('composerWrap').style.display='flex';
- if(path.endsWith('/login')||path.endsWith('/signup')){
-  $('welcome').style.display='none';$('messages').innerHTML='';$('composerWrap').style.display='none';
-  const signup=path.endsWith('/signup');
-  $('pageTitle').textContent=signup?'Create account':'Login';
-  $('authArea').innerHTML=`<div class="auth"><h2>${signup?'Create your account':'Welcome back'}</h2><p style="color:#aaa">${signup?'Sign up for LoriufAgent':'Login to LoriufAgent'}</p><input placeholder="Email" type="email"><input placeholder="Password" type="password">${signup?'<input placeholder="Confirm password" type="password">':''}<button onclick="alert('Account system will be connected later.')">${signup?'Sign up':'Login'}</button><p style="font-size:13px;color:#aaa">${signup?'Already have an account?':'New here?'} <a style="color:#bb9aff" href="${base()}/${signup?'login':'signup'}">${signup?'Login':'Sign up'}</a></p><button onclick="alert('Google sign-in will be connected later.')">Continue with Google</button></div>`;
-  return;
- }
+ const path=location.pathname;$('authArea').innerHTML='';$('composerWrap').style.display='flex';applyTheme();
+ $('settingsLink').classList.toggle('active',path.endsWith('/settings'));$('profileLink').classList.toggle('active',path.endsWith('/profile'));
+ if(path.endsWith('/login')||path.endsWith('/signup')){renderAuth(path.endsWith('/signup'));return}
+ if(path.endsWith('/settings')){renderSettings();return}
+ if(path.endsWith('/profile')){renderProfile();return}
  const match=path.match(/\/chat\/([^/]+)/);
- if(match){currentId=match[1];const c=currentChat();if(!c){currentId=null;history.replaceState({},'',base()+'/new')}}
+ if(match){const id=match[1],c=chats.find(x=>x.id===id);if(!c){currentId=null;history.replaceState({},'',base()+'/new')}else if(c.locked&&!unlockedChats.has(c.id)){currentId=null;requestUnlock(c,()=>{currentId=id;renderList();renderMessages()});renderList();renderMessages();return}else currentId=id}
  else currentId=null;
  renderList();renderMessages();
 }
 window.addEventListener('popstate',renderRoute);
-document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('.more'))closePopup()});
-renderRoute();
+document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('.more'))closePopup();if(innerWidth<=650&&$('sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('.mobile-menu'))$('sidebar').classList.remove('open')});
+$('profileName').textContent=profileName;
+applyTheme();renderRoute();
 </script>
 </body>
 </html>
