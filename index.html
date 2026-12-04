@@ -108,6 +108,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
     <textarea id="prompt" rows="1" placeholder="Message LoriufAgent..." onkeydown="handleEnter(event)"></textarea>
     <div class="composer-tools">
       <select class="model" id="modelSelect" aria-label="AI model"><option value="Loriuf AI">Loriuf AI</option><option value="AI Model (Coming Soon)">AI Model (Coming Soon)</option></select>
+      <select class="model" id="voiceLangSelect" aria-label="Voice language" title="Voice language" style="max-width:105px;padding:8px 6px"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select>
       <button class="toolbtn" id="voiceBtn" title="Start voice typing" onclick="voiceInput()">🎙</button>
       <button class="send" onclick="sendMessage()">↑</button>
     </div>
@@ -200,13 +201,52 @@ function renderPreviews(){
 function voiceInput(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(isListening){if(recognition)recognition.stop();return}
- if(!Speech){alert('Voice typing is not supported in this browser. Try Chrome and allow microphone access.');return}
- recognition=new Speech();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=true;
- recognition.onstart=()=>{isListening=true;$('voiceBtn').classList.add('listening');$('voiceBtn').textContent='■';$('voiceBtn').title='Stop voice typing';$('voiceStatus').textContent='Listening… click ■ to stop'};
- recognition.onresult=e=>{let transcript='';for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;$('prompt').value=transcript};
- recognition.onerror=e=>{if(e.error!=='no-speech')$('voiceStatus').textContent='Voice typing error: '+e.error};
- recognition.onend=()=>{isListening=false;$('voiceBtn').classList.remove('listening');$('voiceBtn').textContent='🎙';$('voiceBtn').title='Start voice typing';$('voiceStatus').textContent='LoriufAgent preview · AI connection coming later';recognition=null};
- try{recognition.start()}catch(e){$('voiceStatus').textContent='Could not start microphone. Please try again.'}
+ if(!Speech){$('voiceStatus').textContent='Voice typing is not supported here. Please use the latest Google Chrome.';return}
+ const input=$('prompt');
+ const startingText=input.value.trim();
+ recognition=new Speech();
+ recognition.lang=$('voiceLangSelect')?.value||'bn-BD';
+ recognition.interimResults=true;
+ recognition.continuous=true;
+ recognition.onstart=()=>{
+  isListening=true;
+  $('voiceBtn').classList.add('listening');
+  $('voiceBtn').textContent='■';
+  $('voiceBtn').title='Stop voice typing';
+  $('voiceStatus').textContent='Listening… speak now, then click ■ to stop';
+ };
+ recognition.onresult=e=>{
+  let spoken='';
+  for(let i=0;i<e.results.length;i++){
+   if(e.results[i]&&e.results[i][0])spoken+=e.results[i][0].transcript;
+  }
+  input.value=(startingText?startingText+' ':'')+spoken;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ recognition.onerror=e=>{
+  const messages={
+   'not-allowed':'Microphone permission blocked. Click the lock icon beside the website address and allow Microphone.',
+   'service-not-allowed':'Speech service is blocked by the browser or network.',
+   'audio-capture':'No microphone was detected. Check your microphone connection.',
+   'no-speech':'No speech detected. Try speaking a little louder.',
+   'network':'Speech service network error. Check your internet connection.'
+  };
+  $('voiceStatus').textContent=messages[e.error]||('Voice typing error: '+e.error);
+ };
+ recognition.onend=()=>{
+  isListening=false;
+  $('voiceBtn').classList.remove('listening');
+  $('voiceBtn').textContent='🎙';
+  $('voiceBtn').title='Start voice typing';
+  if($('voiceStatus').textContent.startsWith('Listening'))$('voiceStatus').textContent='Voice typing stopped.';
+  recognition=null;
+ };
+ try{recognition.start()}
+ catch(e){
+  isListening=false;
+  recognition=null;
+  $('voiceStatus').textContent='Could not start voice typing. Check microphone permission and try again.';
+ }
 }
 function showMenu(id,button){
  closePopup();menuChatId=id;const r=button.getBoundingClientRect(),menu=document.createElement('div');menu.className='menu';
