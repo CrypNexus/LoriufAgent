@@ -40,14 +40,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .user{align-self:flex-end;background:#44336b}.ai{align-self:flex-start;background:#1d1929;border:1px solid #302a40}
 .attachments{font-size:12px;color:#c5a8ff;margin-top:9px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .attachments img{display:block;max-width:190px;max-height:150px;object-fit:cover;border-radius:9px;border:1px solid #51436a}
-.composer-wrap{padding:12px 18px 19px;flex-shrink:0}
+.composer-wrap{position:sticky;bottom:0;z-index:3;padding:12px 18px 19px;flex-shrink:0;background:linear-gradient(180deg,transparent,#0d0b14 18%)}
 .composer{max-width:850px;margin:auto;background:#191624;border:1px solid #393149;border-radius:17px;padding:10px;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .composer textarea{flex:1;resize:none;max-height:130px;min-height:40px;min-width:80px;background:transparent;border:0;outline:0;color:white;padding:10px}
 .composer-tools{display:flex;align-items:center;gap:7px;width:100%;padding:0 2px 2px}
 .toolbtn{background:#292438;border:0;border-radius:10px;padding:10px;color:#d8c9ff}
 .toolbtn.listening{background:#713c66;color:white}
 .send{background:#9565ff;border:0;border-radius:10px;padding:10px 15px;font-weight:bold}
-.hint{text-align:center;color:#716b7d;font-size:11px;margin-top:9px}
+.hint{display:none!important}
 .preview-row{max-width:850px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
 .file-preview{position:relative;background:#211d2d;border:1px solid #403750;border-radius:10px;padding:6px 26px 6px 7px;display:flex;align-items:center;gap:7px;font-size:11px;color:#d6c9ed;max-width:180px;overflow:hidden}
 .file-preview img{width:42px;height:38px;object-fit:cover;border-radius:6px}
@@ -90,14 +90,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
     <button class="side-link" id="settingsLink" onclick="go(base()+'/settings')">⚙ Settings</button>
     <button class="side-link" id="profileLink" onclick="go(base()+'/profile')">◉ Profile</button>
   </div>
-  <div class="profile" onclick="go(base()+'/profile')">◉ <span id="profileName">Guest User</span><br><span style="color:#8e879d">AI assistant preview</span></div>
+  <div class="profile" onclick="go(base()+'/profile')">◉ <span id="profileName">Guest User</span><br><span style="color:#8e879d">Your workspace</span></div>
 </aside>
 <main class="main">
 <header class="topbar">
   <div class="top-left"><button class="mobile-menu" onclick="toggleSidebar()" title="Toggle sidebar">☰</button><strong id="pageTitle">New Chat</strong></div>
 </header>
 <div class="content" id="content">
-  <div class="welcome" id="welcome"><div class="logo">✦</div><h1>Welcome to <span class="gradient">LoriufAgent</span></h1><p>Your personal AI assistant. What would you like to explore today?</p></div>
+  <div class="welcome" id="welcome"><div class="logo">✦</div><h1>Welcome to <span class="gradient">LoriufAgent</span></h1><p>What would you like to create today?</p></div>
   <div class="messages" id="messages"></div><div id="authArea"></div>
 </div>
 <div class="composer-wrap" id="composerWrap">
@@ -113,7 +113,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
       <button class="send" onclick="sendMessage()">↑</button>
     </div>
   </div>
-  <div class="hint" id="voiceStatus">LoriufAgent preview · AI connection coming later</div>
+  <div class="hint" id="voiceStatus" aria-live="polite"></div>
 </div>
 </main>
 </div>
