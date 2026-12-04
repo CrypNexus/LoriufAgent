@@ -123,6 +123,8 @@ const $=id=>document.getElementById(id);
 let chats=JSON.parse(localStorage.getItem('loriuf_chats')||'[]');
 let currentId=null,selectedFiles=[],menuChatId=null,recognition=null,isListening=false;
 let unlockedChats=new Set();
+let isSending=false;
+const AI_API_URL='https://loriufagent-api.abirartsgamer.workers.dev/api/chat';
 let profileName=localStorage.getItem('loriuf_profile_name')||'Guest User';
 let appTheme=localStorage.getItem('loriuf_theme')||'dark';
 function save(){localStorage.setItem('loriuf_chats',JSON.stringify(chats))}
@@ -167,13 +169,69 @@ function renderMessages(){
  });
  $('content').scrollTop=$('content').scrollHeight;
 }
-function sendMessage(){
- const text=$('prompt').value.trim();if(!text&&!selectedFiles.length)return;
- if(!currentId){const c={id:makeId(),title:text.slice(0,35)||'New Chat',messages:[],locked:false};chats.push(c);currentId=c.id}
- const c=currentChat();const files=selectedFiles.map(f=>({name:f.name,type:f.type,dataUrl:f.dataUrl||null}));
+async function sendMessage(){
+ if(isSending)return;
+ const text=$('prompt').value.trim();
+ if(!text&&!selectedFiles.length)return;
+
+ if(!currentId){
+  const c={id:makeId(),title:text.slice(0,35)||'New Chat',messages:[],locked:false};
+  chats.push(c);
+  currentId=c.id;
+ }
+
+ const c=currentChat();
+ const files=selectedFiles.map(f=>({name:f.name,type:f.type,dataUrl:f.dataUrl||null}));
  c.messages.push({role:'user',text:text||'Attached file',files:files});
- selectedFiles=[];$('prompt').value='';$('fileInput').value='';renderPreviews();save();renderList();renderMessages();
- setTimeout(()=>{const active=currentChat();if(!active)return;active.messages.push({role:'ai',text:'Thanks for your message! LoriufAgent is currently in preview mode. The real AI connection will be added in a future update. ✨'});save();if(currentId===active.id)renderMessages()},500);
+
+ selectedFiles=[];
+ $('prompt').value='';
+ $('fileInput').value='';
+ renderPreviews();
+ save();
+ renderList();
+ renderMessages();
+
+ isSending=true;
+ const sendButton=document.querySelector('.send');
+ if(sendButton)sendButton.disabled=true;
+
+ const typing=document.createElement('div');
+ typing.className='message ai';
+ typing.textContent='LoriufAgent is thinking…';
+ typing.id='aiTyping';
+ $('messages').append(typing);
+ $('content').scrollTop=$('content').scrollHeight;
+
+ try{
+  const messages=c.messages.map(m=>({
+   role:m.role==='user'?'user':'assistant',
+   text:(m.text||'')+(m.files?.length?'\n[Attached files: '+m.files.map(f=>f.name).join(', ')+'. File contents are not available to the AI yet.]':'')
+  }));
+
+  const response=await fetch(AI_API_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages})
+  });
+
+  let data;
+  try{data=await response.json()}catch{throw new Error('The AI server returned an invalid response.')}
+  if(!response.ok)throw new Error(data.error||'AI request failed. Please try again.');
+  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI returned an empty reply.');
+
+  c.messages.push({role:'ai',text:data.reply});
+ }catch(error){
+  c.messages.push({
+   role:'ai',
+   text:'Sorry, I could not get a reply from the AI. '+(error.message||'Please try again later.')
+  });
+ }finally{
+  isSending=false;
+  if(sendButton)sendButton.disabled=false;
+  save();
+  if(currentId===c.id)renderMessages();
+ }
 }
 function handleEnter(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function addFiles(fileList){
